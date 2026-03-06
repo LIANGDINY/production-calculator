@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>生产工期计算器</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background-color: #f7f7f7; margin: 0; padding: 20px; color: #333; }
+        .card { background: #ffffff; border-radius: 12px; padding: 24px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); max-width: 500px; margin: 0 auto; }
+        h2 { text-align: center; color: #07c160; margin-top: 0; font-size: 20px; }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 8px; font-size: 15px; color: #555; font-weight: 500; }
+        input { width: 100%; padding: 12px; border: 1px solid #e5e5e5; border-radius: 8px; font-size: 16px; background: #fafafa; box-sizing: border-box; outline: none; }
+        input:focus { border-color: #07c160; background: #fff; }
+        button { width: 100%; padding: 14px; background-color: #07c160; color: white; border: none; border-radius: 8px; font-size: 17px; font-weight: bold; margin-top: 10px; cursor: pointer; }
+        button:active { background-color: #06ad56; }
+        #result-area { margin-top: 25px; padding: 20px; background-color: #f0fdf4; border-radius: 8px; border: 1px solid #dcfce7; display: none; text-align: center; }
+        .big-num { font-size: 32px; color: #07c160; font-weight: bold; display: block; margin: 10px 0; }
+        .desc { font-size: 14px; color: #666; line-height: 1.5; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>🏭 生产工期计算器</h2>
+    <div class="form-group"><label>货物总数</label><input type="number" id="totalGoods" placeholder="例如：1000"></div>
+    <div class="form-group"><label>单人单件耗时 (秒)</label><input type="number" id="timePerItem" placeholder="例如：180"></div>
+    <div class="form-group"><label>工人数量</label><input type="number" id="workers" placeholder="例如：5"></div>
+    <div class="form-group"><label>每人每天工作时长 (小时)</label><input type="number" id="workHours" placeholder="例如：8"></div>
+    <button onclick="calculate()">开始计算</button>
+    <div id="result-area">
+        <div class="desc">预计需要时间</div>
+        <span class="big-num" id="daysResult">0 天</span>
+        <div class="desc" id="detailResult"></div>
+    </div>
+</div>
+<script>
+    function calculate() {
+        const total = parseFloat(document.getElementById('totalGoods').value);
+        const time = parseFloat(document.getElementById('timePerItem').value);
+        const workers = parseFloat(document.getElementById('workers').value);
+        const hours = parseFloat(document.getElementById('workHours').value);
+        if (!total || !time || !workers || !hours) { alert("请把所有空格都填上数字哦~"); return; }
+        if (workers <= 0 || hours <= 0) { alert("人数和时间必须大于0"); return; }
+        const totalSeconds = total * time;
+        const dailyCapacity = workers * hours * 3600;
+        const days = totalSeconds / dailyCapacity;
+        const resArea = document.getElementById('result-area');
+        const daysText = document.getElementById('daysResult');
+        const detailText = document.getElementById('detailResult');
+        resArea.style.display = 'block';
+        if (days < 1) {
+            const hoursNeeded = days * 24;
+            daysText.innerText = hoursNeeded.toFixed(1) + " 小时";
+            detailText.innerText = `不到1天即可完成！\n(${days.toFixed(3)} 天)`;
+        } else {
+            daysText.innerText = days.toFixed(2) + " 天";
+            detailText.innerText = `约需 ${Math.ceil(days)} 个工作日\n(按每天${hours}小时计算)`;
+        }
+        resArea.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+</body>
+</html>
